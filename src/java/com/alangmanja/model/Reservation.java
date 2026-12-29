@@ -23,6 +23,7 @@ public class Reservation {
     private double pricePerNight;
     private double subtotal;
     private double total;
+    private double paidAmount;
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
@@ -56,23 +57,31 @@ public class Reservation {
     public void setPricePerNight(double pricePerNight) { this.pricePerNight = pricePerNight; }
     public double getSubtotal() { return subtotal; }
     public void setSubtotal(double subtotal) { this.subtotal = subtotal; }
+    public double getPaidAmount() { return paidAmount; }
+    public void setPaidAmount(double paidAmount) { this.paidAmount = paidAmount; }
+    /** What the customer still has to pay (the booking total minus what staff have verified as paid). */
+    public double getBalance() { return Math.max(0, total - paidAmount); }
     public double getTotal() { return total; }
     public void setTotal(double total) { this.total = total; }
 
-    public void calculateTotal() { subtotal = nights * pricePerNight; total = subtotal; }
-    public boolean isClosed() { return "rejected".equals(status) || "cancelled".equals(status); }
+    private int discount;          // percent taken off the stay (from an active promotion)
+    private String promoTitle;
+    public int getDiscount() { return discount; }
+    public void setDiscount(int discount) { this.discount = discount; }
+    public String getPromoTitle() { return promoTitle; }
+    public void setPromoTitle(String promoTitle) { this.promoTitle = promoTitle; }
+    public double getDiscountAmount() { return Math.round(subtotal * discount) / 100.0; }
 
-    /*
-     * Day-use bookings are stored like stays: check_out is the day AFTER the last day used.
-     * That keeps one overlap rule and one "units x price" formula for both kinds.
-     */
     private String pricingType;
     public String getPricingType() { return pricingType; }
     public void setPricingType(String pricingType) { this.pricingType = pricingType; }
     public boolean isDaily() { return "DAILY".equals(pricingType); }
-    /** Last date to show: the last day used (day use) or the check-out date (overnight). */
+    /** Day use is stored with check_out = the day after the last day; this is the date to show. */
     public java.sql.Date getLastDay() {
         if (checkOut == null || !isDaily()) return checkOut;
         return java.sql.Date.valueOf(checkOut.toLocalDate().minusDays(1));
     }
+
+    public void calculateTotal() { subtotal = nights * pricePerNight; total = subtotal - getDiscountAmount(); }
+    public boolean isClosed() { return "rejected".equals(status) || "cancelled".equals(status); }
 }
