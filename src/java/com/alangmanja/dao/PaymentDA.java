@@ -17,6 +17,6 @@ public class PaymentDA {
 
     /** Customer uploaded a receipt: the payment waits for staff and the reservation goes under review. */
     public void submitReceipt(int reservationId, String receiptFile) throws SQLException {
-        Db.update("UPDATE bookings SET payment_status='pending_verification', status='under_review', receipt=? WHERE id=?", receiptFile, reservationId);
+        Db.update("UPDATE bookings SET payment_status='pending_verification', status='under_review', receipt=?, receipt_amount=total WHERE id=?", receiptFile, reservationId);
     }
 }

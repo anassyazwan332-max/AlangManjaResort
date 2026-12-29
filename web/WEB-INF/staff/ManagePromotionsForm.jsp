@@ -7,8 +7,9 @@
 <c:choose>
 <c:when test="${empty promotions}"><div class="empty"><p>No promotions yet.</p></div></c:when>
 <c:otherwise><div class="scroll compact"><table>
-  <tr><th>Title</th><th>Discount</th><th>Valid until</th><th>Status</th><th>Action</th></tr>
+  <tr><th>Code</th><th>Title</th><th>Discount</th><th>Valid until</th><th>Status</th><th>Action</th></tr>
   <c:forEach var="p" items="${promotions}"><tr>
+    <td><c:out value="${empty p.code ? 'No code' : p.code}"/></td>
     <td class="wrap"><strong><c:out value="${p.title}"/></strong><span class="muted"><c:out value="${p.description}"/></span></td>
     <td>${p.discount}% off</td>
     <td>${empty p.validUntil ? 'No end date' : p.validUntil}</td>

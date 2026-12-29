@@ -131,6 +131,7 @@ CREATE TABLE promotions (
     title       VARCHAR(100) NOT NULL,
     description VARCHAR(255),
     discount    INT NOT NULL,
+    code        VARCHAR(20),
     valid_until DATE,
     active      BOOLEAN NOT NULL DEFAULT TRUE
 );
@@ -219,9 +220,9 @@ VALUES
 -- ============================================================
 
 INSERT INTO promotions
-(title, description, discount, valid_until, active)
+(code, title, description, discount, valid_until, active)
 VALUES
-('Year-End Special', '10% off all stays.',
+('YEAREND10', 'Year-End Special', '10% off all stays.',
  10, '2027-12-31', TRUE);
 
 -- ============================================================

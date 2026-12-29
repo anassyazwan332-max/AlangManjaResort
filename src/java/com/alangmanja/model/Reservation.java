@@ -24,6 +24,10 @@ public class Reservation {
     private double subtotal;
     private double total;
     private double paidAmount;
+    private double receiptAmount;  // booking total at the time the latest receipt was uploaded
+    public void setReceiptAmount(double receiptAmount) { this.receiptAmount = receiptAmount; }
+    /** What the latest receipt has to cover. */
+    public double getReceiptDue() { return Math.max(0, (receiptAmount > 0 ? receiptAmount : total) - paidAmount); }
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
@@ -66,6 +70,9 @@ public class Reservation {
 
     private int discount;          // percent taken off the stay (from an active promotion)
     private String promoTitle;
+    private String promoCode;
+    public String getPromoCode() { return promoCode; }
+    public void setPromoCode(String promoCode) { this.promoCode = promoCode; }
     public int getDiscount() { return discount; }
     public void setDiscount(int discount) { this.discount = discount; }
     public String getPromoTitle() { return promoTitle; }

@@ -19,6 +19,7 @@ public class ReservationDA {
         r.setTotal(rs.getDouble("total")); r.setStatus(rs.getString("status")); r.setPaymentStatus(rs.getString("payment_status"));
         r.setReceipt(rs.getString("receipt")); r.setGuestName(rs.getString("guest_name")); r.setAccName(rs.getString("acc_name"));
         r.setPaidAmount(rs.getDouble("paid_amount"));
+        r.setReceiptAmount(rs.getDouble("receipt_amount"));
         r.setDiscount(rs.getInt("discount"));
         r.setPricingType(rs.getString("pricing_type"));
         return r;
@@ -63,17 +64,17 @@ public class ReservationDA {
     public List<Reservation> findAll() throws SQLException { return Db.list(SEL + "ORDER BY b.id DESC", ReservationDA::map); }
 
     /**
-     * Reservations a guest may attach a BBQ to: unpaid ones (pending) and confirmed ones.
-     * A reservation whose payment is being checked by staff is left out, because its total must not change meanwhile.
+     * Reservations a guest may attach a BBQ to: any open one, including those whose payment is being checked.
+     * A BBQ added after the receipt was uploaded is not covered by it and stays as a balance to pay.
      */
     public List<Reservation> findBbqEligible(int customerId) throws SQLException {
-        return Db.list(SEL + "WHERE b.user_id=? AND b.status IN ('pending','confirmed') AND b.payment_status<>'pending_verification' ORDER BY b.id DESC", ReservationDA::map, customerId);
+        return Db.list(SEL + "WHERE b.user_id=? AND b.status IN ('pending','under_review','confirmed') ORDER BY b.id DESC", ReservationDA::map, customerId);
     }
 
     public int countUnderReview() throws SQLException { return Db.count("SELECT COUNT(*) FROM bookings WHERE status='under_review'"); }
 
-    /** Staff approve a payment: everything on the total is now paid. */
-    public int approve(int id) throws SQLException { return Db.update("UPDATE bookings SET status='confirmed', payment_status='paid', paid_amount=total WHERE id=? AND status='under_review'", id); }
+    /** Staff approve a payment: only the amount the receipt was uploaded for is now paid. */
+    public int approve(int id) throws SQLException { return Db.update("UPDATE bookings SET status='confirmed', payment_status=CASE WHEN total>COALESCE(receipt_amount,total) THEN 'unpaid' ELSE 'paid' END, paid_amount=COALESCE(receipt_amount,total) WHERE id=? AND status='under_review'", id); }
     /** Staff reject a payment. A reservation that was never paid is rejected; one that was already paid (extra BBQ money) stays confirmed with the balance still due. */
     public int reject(int id) throws SQLException {
         return Db.update("UPDATE bookings SET status=CASE WHEN paid_amount>0 THEN 'confirmed' ELSE 'rejected' END, payment_status='unpaid' WHERE id=? AND status IN ('under_review','pending')", id);
@@ -91,11 +92,9 @@ public class ReservationDA {
         return Db.count("SELECT COUNT(*) FROM bookings WHERE id<>? AND acc_id=? AND status NOT IN ('rejected','cancelled') AND check_in<? AND check_out>?", ignoreBookingId, accId, out, in) == 0;
     }
 
-    /** Staff edit: new accommodation, dates, guests and recalculated total. */
-    public void updateDetails(int id, int accId, Date in, Date out, int guests, double total) throws SQLException {
-        Db.update("UPDATE bookings SET acc_id=?, check_in=?, check_out=?, guests=?, total=?+COALESCE((SELECT SUM(price) FROM bbq_bookings WHERE booking_id=?),0) WHERE id=?", accId, in, out, guests, total, id, id);
-        // a reservation that was already paid but now costs more has a balance to pay again
-        Db.update("UPDATE bookings SET payment_status='unpaid' WHERE id=? AND payment_status='paid' AND total>paid_amount", id);
+    /** Staff edit: new dates and guests only, so the total does not change. */
+    public void updateDetails(int id, Date in, Date out, int guests) throws SQLException {
+        Db.update("UPDATE bookings SET check_in=?, check_out=?, guests=? WHERE id=?", in, out, guests, id);
     }
 
     /** Reservations whose check-in date falls in [from, to) (used by the reports). */

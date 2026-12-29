@@ -9,7 +9,7 @@
       <h3>Quick links</h3>
       <ul>
         <li><a href="${pageContext.request.contextPath}/home">Home</a></li>
-        <li><a href="${pageContext.request.contextPath}/accommodation">Stays</a></li>
+        <li><a href="${pageContext.request.contextPath}/accommodation">Accommodation</a></li>
         <li><a href="${pageContext.request.contextPath}/promotions">Promotions</a></li>
       </ul>
     </div>

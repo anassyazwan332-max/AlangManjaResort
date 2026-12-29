@@ -57,7 +57,7 @@ public class BBQBookingHandler extends HttpServlet {
         Reservation stay = null;
         for (Reservation b : reservations.findBbqEligible(u.getId()))
             if (b.getId() == Auth.intParam(req, "bookingId") && !"BBQ only".equals(b.getAccName())) stay = b;
-        if (stay == null) return "You need a confirmed booking to add BBQ.";
+        if (stay == null) return "You need an active booking to add BBQ.";
         if (price == 0) return "Choose a BBQ package.";
         if (pax < 1 || pax > 12) return "Number of people must be between 1 and 12.";
         try {

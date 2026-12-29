@@ -3,6 +3,7 @@ package com.alangmanja.model;
 public class Promotion {
     private int id;
     private int discount;
+    private String code;
     private boolean active;
     private String title;
     private String description;
@@ -13,6 +14,8 @@ public class Promotion {
     public void setId(int id) { this.id = id; }
     public int getDiscount() { return discount; }
     public void setDiscount(int discount) { this.discount = discount; }
+    public String getCode() { return code; }
+    public void setCode(String code) { this.code = code; }
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
     public String getDescription() { return description; }

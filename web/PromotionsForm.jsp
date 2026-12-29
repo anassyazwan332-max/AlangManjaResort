@@ -10,6 +10,7 @@
     <span class="promotion-badge">${p.discount}% off</span>
     <h3><c:out value="${p.title}"/></h3>
     <p><c:out value="${p.description}"/></p>
+    <c:if test="${not empty p.code}"><p>Promo code: <strong><c:out value="${p.code}"/></strong></p></c:if>
     <p class="capacity">Valid until ${p.validUntil}</p>
   </div>
 </c:forEach>

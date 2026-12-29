@@ -58,9 +58,23 @@ public class ReservationHandler extends HttpServlet {
         HttpSession session = req.getSession();
         int accId = Auth.intParam(req, "accId");
         try {
-            if ("confirm".equals(Auth.str(req, "action"))) {
+            String action = Auth.str(req, "action");
+            if ("confirm".equals(action) || "promo".equals(action)) {
                 Reservation r = (Reservation) session.getAttribute("reservation");
                 if (r == null) { res.sendRedirect(req.getContextPath() + "/accommodation"); return; }
+                String code = Auth.str(req, "promoCode").toUpperCase();
+                String oldCode = r.getPromoCode() == null ? "" : r.getPromoCode();
+                int oldDiscount = r.getDiscount();
+                String promoError = applyPromo(r, code);
+                // save only if the total the customer has seen is still the one being booked
+                if ("promo".equals(action) || promoError != null || !code.equals(oldCode) || r.getDiscount() != oldDiscount) {
+                    req.setAttribute("error", promoError);
+                    req.setAttribute("r", r);
+                    req.setAttribute("typedCode", code);
+                    req.setAttribute("customer", customers.findById(u.getId()));
+                    req.getRequestDispatcher("/ConfirmReservationForm.jsp").forward(req, res);
+                    return;
+                }
                 Reservation saved = confirmReservation(u.getId(), r);
                 session.removeAttribute("reservation");
                 res.sendRedirect(req.getContextPath() + "/payment?id=" + saved.getId() + "&new=1");
@@ -112,11 +126,18 @@ public class ReservationHandler extends HttpServlet {
         r.setCheckIn(checkIn); r.setCheckOut(checkOut); r.setGuests(guests);
         r.setNights(ChronoUnit.DAYS.between(checkIn.toLocalDate(), checkOut.toLocalDate()));
         r.setAvailability("Confirmed Available");
-        // apply the biggest active promotion automatically (one promotion only)
-        for (Promotion p : new PromotionDA().findActive())
-            if (p.getDiscount() > r.getDiscount()) { r.setDiscount(p.getDiscount()); r.setPromoTitle(p.getTitle()); }
         r.calculateTotal();
         return r;
+    }
+
+    /** Applies the typed promo code (or none). Returns an error message if the code cannot be used. */
+    private String applyPromo(Reservation r, String code) throws SQLException {
+        Promotion p = code.isEmpty() ? null : new PromotionDA().findActiveByCode(code);
+        r.setPromoCode(p == null ? null : code);
+        r.setPromoTitle(p == null ? null : p.getTitle());
+        r.setDiscount(p == null ? 0 : p.getDiscount());
+        r.calculateTotal();
+        return p == null && !code.isEmpty() ? "That promo code is not valid or has expired." : null;
     }
 
     /** Step 2: customer pressed "Yes, Confirm". Re-checks availability, then saves the reservation. */
@@ -182,14 +203,12 @@ public class ReservationHandler extends HttpServlet {
     }
 
     private void showEdit(HttpServletRequest req, HttpServletResponse res, Reservation b) throws SQLException, ServletException, IOException {
-        List<Accommodation> choices = new ArrayList<>();
-        for (Accommodation a : accs.findAllForStaff()) if (a.isAvailable() || a.getId() == b.getAccId()) choices.add(a);
         req.setAttribute("b", b);
-        req.setAttribute("accs", choices);
+        req.setAttribute("acc", accs.findById(b.getAccId()));
         req.getRequestDispatcher("/WEB-INF/staff/reservation-edit.jsp").forward(req, res);
     }
 
-    /** Edit steps: validate, check availability, recalculate the total, save. */
+    /** Edit steps: only the dates and guests can change. The accommodation and length of stay stay as booked. */
     private void save(HttpServletRequest req, HttpServletResponse res) throws SQLException, ServletException, IOException {
         Reservation b = reservations.findById(Auth.intParam(req, "id"));
         if (b == null || !editable(b)) {
@@ -198,28 +217,22 @@ public class ReservationHandler extends HttpServlet {
             return;
         }
         try {
-            Accommodation acc = accs.findById(Auth.intParam(req, "accId"));
-            if (acc == null) throw new IllegalArgumentException("Please choose an accommodation.");
-            Date in, out;
-            try { in = Date.valueOf(Auth.str(req, "checkIn")); out = Date.valueOf(Auth.str(req, "checkOut")); }
-            catch (IllegalArgumentException e) { throw new IllegalArgumentException("Please enter valid check-in and check-out dates."); }
-            if (acc.isDaily()) {
-                if (out.before(in)) throw new IllegalArgumentException("The last day cannot be before the first day.");
-                out = Date.valueOf(out.toLocalDate().plusDays(1));
-            } else if (!out.after(in)) throw new IllegalArgumentException("Check-out must be after check-in.");
+            Accommodation acc = accs.findById(b.getAccId());
+            Date in;
+            try { in = Date.valueOf(Auth.str(req, "checkIn")); }
+            catch (IllegalArgumentException e) { throw new IllegalArgumentException("Please enter a valid date."); }
+            if (!in.toString().equals(b.getCheckIn().toString()) && in.toLocalDate().isBefore(LocalDate.now()))
+                throw new IllegalArgumentException("The new date cannot be in the past.");
+            // the end date is worked out here, so the stay is always the same length as booked
+            long nights = ChronoUnit.DAYS.between(b.getCheckIn().toLocalDate(), b.getCheckOut().toLocalDate());
+            Date out = Date.valueOf(in.toLocalDate().plusDays(nights));
             int guests = Auth.intParam(req, "guests");
             if (guests < 1 || guests > acc.getCapacity())
                 throw new IllegalArgumentException("Guests must be between 1 and " + acc.getCapacity() + " for " + acc.getName() + ".");
-            // switched-off accommodations cannot be chosen, but a reservation may stay where it already is
-            if (!acc.isAvailable() && acc.getId() != b.getAccId())
-                throw new IllegalArgumentException(acc.getName() + " is switched off, so it cannot be booked.");
             if (!reservations.noOverlap(acc.getId(), in, out, b.getId()))
                 throw new IllegalArgumentException(acc.getName() + " is already booked for those dates.");
-            long nights = ChronoUnit.DAYS.between(in.toLocalDate(), out.toLocalDate());
-            double total = nights * acc.getPrice();
-            total -= Math.round(total * b.getDiscount()) / 100.0;   // keep the discount given at booking
-            reservations.updateDetails(b.getId(), acc.getId(), in, out, guests, total);
-            Flash.set(req, "Reservation " + b.getCode() + " updated. New total: RM " + String.format("%.2f", total) + ".");
+            reservations.updateDetails(b.getId(), in, out, guests);
+            Flash.set(req, "Reservation " + b.getCode() + " updated.");
             res.sendRedirect(req.getContextPath() + "/staff/reservations");
         } catch (IllegalArgumentException e) {
             req.setAttribute("error", e.getMessage());

@@ -1,11 +1,11 @@
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%><%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%><%@taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"%>
 <c:set var="title" value="BBQ booking"/>
 <c:set var="heading" value="BBQ"/><c:set var="accent" value="booking"/>
-<c:set var="subtitle" value="Add a BBQ night to your confirmed stay"/>
+<c:set var="subtitle" value="Add a BBQ night to your stay"/>
 <%@include file="_head.jspf"%>
 <div class="duo-wrap" style="max-width:640px;margin:0 auto">
 <c:choose>
-<c:when test="${empty eligible}"><p class="note bad">You need a confirmed booking to add BBQ. <a href="${ctx}/accommodation">Book now</a></p></c:when>
+<c:when test="${empty eligible}"><p class="note bad">You need an active booking to add BBQ. <a href="${ctx}/accommodation">Book now</a></p></c:when>
 <c:otherwise>
 <form method="post" action="${ctx}/bbq" style="background:#fff;padding:40px;border-radius:24px;box-shadow:var(--shadow-lg);border:1px solid var(--border)">
    <label>Your booking <select name="bookingId" id="bookingId"><c:forEach var="b" items="${eligible}"><option value="${b.id}" data-in="${b.checkIn}" data-out="${b.lastDay}">${b.code} - <c:out value="${b.accName}"/> (${b.checkIn})</option></c:forEach></select></label>

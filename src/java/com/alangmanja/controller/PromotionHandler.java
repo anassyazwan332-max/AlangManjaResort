@@ -86,6 +86,9 @@ public class PromotionHandler extends HttpServlet {
             String title = Auth.str(req, "title"), desc = Auth.str(req, "description");
             if (title.isEmpty() || title.length() > 100) throw new IllegalArgumentException("Please enter a title (up to 100 characters).");
             if (desc.length() > 255) throw new IllegalArgumentException("The description can be at most 255 characters.");
+            String code = Auth.str(req, "code").toUpperCase();
+            if (!code.matches("[A-Z0-9]{3,20}")) throw new IllegalArgumentException("The promo code must be 3 to 20 letters or numbers, with no spaces.");
+            if (promos.codeTaken(code, id)) throw new IllegalArgumentException("That promo code is already used by another promotion.");
             int discount = Auth.intParam(req, "discount");
             if (discount < 1 || discount > 100) throw new IllegalArgumentException("The discount must be between 1 and 100 percent.");
             Date until = null;
@@ -94,8 +97,8 @@ public class PromotionHandler extends HttpServlet {
                 catch (IllegalArgumentException e) { throw new IllegalArgumentException("Please enter a valid \"valid until\" date."); }
             }
             boolean active = "on".equals(Auth.str(req, "active"));
-            if (id == 0) promos.create(title, desc, discount, until, active);
-            else promos.update(id, title, desc, discount, until, active);
+            if (id == 0) promos.create(code, title, desc, discount, until, active);
+            else promos.update(id, code, title, desc, discount, until, active);
             Flash.set(req, "Promotion \"" + title + "\"" + (id == 0 ? " added." : " updated."));
             res.sendRedirect(req.getContextPath() + "/staff/promotions");
         } catch (IllegalArgumentException e) {

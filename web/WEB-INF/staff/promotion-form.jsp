@@ -7,6 +7,7 @@
 <c:set var="posted" value="${pageContext.request.method == 'POST'}"/>
 <form method="post" action="${ctx}/staff/promotions/edit">
   <input type="hidden" name="id" value="${empty p ? 0 : p.id}">
+  <label>Promo code <input type="text" name="code" maxlength="20" pattern="[A-Za-z0-9]{3,20}" title="3 to 20 letters or numbers" value="<c:out value='${posted ? param.code : p.code}'/>" required></label>
   <label>Title <input type="text" name="title" maxlength="100" value="<c:out value='${posted ? param.title : p.title}'/>" required></label>
   <label>Description <input type="text" name="description" maxlength="255" value="<c:out value='${posted ? param.description : p.description}'/>"></label>
   <label>Discount (%) <input type="number" name="discount" min="1" max="100" value="<c:out value='${posted ? param.discount : p.discount}'/>" required></label>

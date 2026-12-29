@@ -39,6 +39,10 @@ public class Db {
         }
         if (hasTable(md, "BOOKINGS") && !hasColumn(md, "BOOKINGS", "DISCOUNT"))
             run(c, "ALTER TABLE bookings ADD COLUMN discount INT NOT NULL DEFAULT 0");
+        if (hasTable(md, "PROMOTIONS") && !hasColumn(md, "PROMOTIONS", "CODE"))
+            run(c, "ALTER TABLE promotions ADD COLUMN code VARCHAR(20)");
+        if (hasTable(md, "BOOKINGS") && !hasColumn(md, "BOOKINGS", "RECEIPT_AMOUNT"))
+            run(c, "ALTER TABLE bookings ADD COLUMN receipt_amount DOUBLE");
         schemaReady = hasTable(md, "ACCOMMODATIONS") && hasTable(md, "BOOKINGS");
     }
 
