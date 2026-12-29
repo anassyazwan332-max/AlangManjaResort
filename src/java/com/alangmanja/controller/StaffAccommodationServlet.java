@@ -59,17 +59,27 @@ public class StaffAccommodationServlet extends HttpServlet {
         int id = Auth.intParam(req, "id");
         try {
             String type = Auth.str(req, "type"), name = Auth.str(req, "name"), desc = Auth.str(req, "description");
-            if (type.isEmpty() || type.length() > 50) throw new IllegalArgumentException("Please enter the type (for example Chalet, Camping or Gazebo).");
+            String facilities = Auth.str(req, "facilities"), pricingType = Auth.str(req, "pricingType"), image = Auth.str(req, "image");
+            if (type.isEmpty() || type.length() > 50) throw new IllegalArgumentException("Please enter the type (for example Chalet, Campsite or Gazebo).");
             if (name.isEmpty() || name.length() > 100) throw new IllegalArgumentException("Please enter a name (up to 100 characters).");
             if (desc.length() > 255) throw new IllegalArgumentException("The description can be at most 255 characters.");
+            if (facilities.length() > 255) throw new IllegalArgumentException("The facilities list can be at most 255 characters.");
+            if (!pricingType.equals("NIGHTLY") && !pricingType.equals("DAILY")) throw new IllegalArgumentException("Please choose per night or per day.");
+            if (image.length() > 255 || !image.matches("[A-Za-z0-9._-]*")) throw new IllegalArgumentException("Enter only the image file name, for example gazebo.jpg.");
             double price;
             try { price = Double.parseDouble(Auth.str(req, "price")); } catch (NumberFormatException e) { price = -1; }
-            if (price <= 0) throw new IllegalArgumentException("The price per night must be more than 0.");
+            if (price <= 0) throw new IllegalArgumentException("The price must be more than 0.");
             int capacity = Auth.intParam(req, "capacity");
             if (capacity < 1) throw new IllegalArgumentException("Capacity must be at least 1 guest.");
-            boolean available = "on".equals(Auth.str(req, "available"));
-            if (id == 0) accs.create(type, name, desc, price, capacity, available);
-            else accs.update(id, type, name, desc, price, capacity, available);
+            int minCapacity = Auth.str(req, "minCapacity").isEmpty() ? 1 : Auth.intParam(req, "minCapacity");
+            if (minCapacity < 1 || minCapacity > capacity) throw new IllegalArgumentException("Minimum guests must be between 1 and the maximum.");
+
+            Accommodation a = new Accommodation();
+            a.setId(id); a.setType(type); a.setName(name); a.setDescription(desc); a.setPrice(price); a.setCapacity(capacity);
+            a.setMinCapacity(minCapacity); a.setPricingType(pricingType);
+            a.setFacilities(facilities.isEmpty() ? null : facilities); a.setImage(image.isEmpty() ? null : image);
+            a.setAvailable("on".equals(Auth.str(req, "available")));
+            if (id == 0) accs.create(a); else accs.update(a);
             Flash.set(req, name + (id == 0 ? " added." : " updated."));
             res.sendRedirect(req.getContextPath() + "/staff/accommodations");
         } catch (IllegalArgumentException e) {

@@ -5,13 +5,16 @@ import com.alangmanja.util.Db;
 import java.sql.SQLException;
 import java.util.List;
 
+/** Accommodation access for the customer pages (row mapping is shared with AccommodationDAO). */
 public class AccommodationDA {
-    private static Accommodation map(java.sql.ResultSet rs) throws SQLException {
-        Accommodation a = new Accommodation();
-        a.setId(rs.getInt("id")); a.setType(rs.getString("type")); a.setName(rs.getString("name"));
-        a.setDescription(rs.getString("description")); a.setPrice(rs.getDouble("price")); a.setCapacity(rs.getInt("capacity"));
-        return a;
+    /** Only the accommodations staff have left switched on. */
+    public List<Accommodation> findAll() throws SQLException {
+        AccommodationDAO.ensureSchema();
+        return Db.list("SELECT * FROM accommodations WHERE available=TRUE ORDER BY id", AccommodationDAO::map);
     }
-    public List<Accommodation> findAll() throws SQLException { return Db.list("SELECT * FROM accommodations ORDER BY id", AccommodationDA::map); }
-    public Accommodation findById(int id) throws SQLException { return Db.one("SELECT * FROM accommodations WHERE id=?", AccommodationDA::map, id); }
+
+    public Accommodation findById(int id) throws SQLException {
+        AccommodationDAO.ensureSchema();
+        return Db.one("SELECT * FROM accommodations WHERE id=?", AccommodationDAO::map, id);
+    }
 }

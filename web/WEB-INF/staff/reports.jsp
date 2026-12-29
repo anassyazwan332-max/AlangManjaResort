@@ -52,7 +52,7 @@ toggleReportFields();
     <tr><th>Code</th><th>Guest</th><th>Accommodation</th><th>Dates</th><th>Total</th><th>Status</th><th>Payment</th></tr>
     <c:forEach var="b" items="${rows}"><tr>
       <td><strong>${b.code}</strong></td><td><c:out value="${b.guestName}"/></td><td><c:out value="${b.accName}"/></td>
-      <td class="nw">${b.checkIn}<span class="muted">to ${b.checkOut}</span></td><td class="nw">RM <fmt:formatNumber value="${b.total}" minFractionDigits="2"/></td>
+      <td class="nw">${b.checkIn}<span class="muted">to ${b.lastDay}${b.daily ? ' (day use)' : ''}</span></td><td class="nw">RM <fmt:formatNumber value="${b.total}" minFractionDigits="2"/></td>
       <td><span class="st ${b.status}">${fn:replace(b.status, '_', ' ')}</span></td>
       <td><span class="st ${b.paymentStatus}">${fn:replace(b.paymentStatus, '_', ' ')}</span></td>
     </tr></c:forEach>

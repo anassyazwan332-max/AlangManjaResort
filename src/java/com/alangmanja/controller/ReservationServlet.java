@@ -5,6 +5,8 @@ import com.alangmanja.model.*;
 import com.alangmanja.util.Auth;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
@@ -28,6 +30,8 @@ public class ReservationServlet extends HttpServlet {
         ReservationHandler handler = new ReservationHandler(u.getId());
         HttpSession session = req.getSession();
         int accId = Auth.intParam(req, "accId");
+        String out = Auth.str(req, "checkOut");
+        if (out.isEmpty()) out = Auth.str(req, "lastDay");   // day-use form sends "lastDay" instead
         try {
             if ("confirm".equals(Auth.str(req, "action"))) {
                 Reservation r = (Reservation) session.getAttribute("reservation");
@@ -37,7 +41,7 @@ public class ReservationServlet extends HttpServlet {
                 res.sendRedirect(req.getContextPath() + "/payment?id=" + saved.getId() + "&new=1");
                 return;
             }
-            Reservation r = handler.createNewReservation(accId, Auth.str(req, "checkIn"), Auth.str(req, "checkOut"), Auth.intParam(req, "guests"));
+            Reservation r = handler.createNewReservation(accId, Auth.str(req, "checkIn"), out, Auth.intParam(req, "guests"));
             session.setAttribute("reservation", r);
             req.setAttribute("r", r);
             req.setAttribute("customer", handler.getCustomerDetails());
@@ -52,8 +56,9 @@ public class ReservationServlet extends HttpServlet {
 
     private void show(HttpServletRequest req, HttpServletResponse res, Customer u, int accId) throws SQLException, ServletException, IOException {
         Accommodation a = accs.findById(accId);
-        if (a == null) { res.sendRedirect(req.getContextPath() + "/accommodation"); return; }
+        if (a == null || !a.isAvailable()) { res.sendRedirect(req.getContextPath() + "/accommodation"); return; }
         req.setAttribute("acc", a);
+        req.setAttribute("today", LocalDate.now(ZoneId.of("Asia/Kuala_Lumpur")).toString());
         req.setAttribute("customer", new ReservationHandler(u.getId()).getCustomerDetails());
         req.getRequestDispatcher("/reservationForm.jsp").forward(req, res);
     }

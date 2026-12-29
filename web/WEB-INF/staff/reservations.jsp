@@ -11,7 +11,7 @@
     <td class="nw"><strong>${b.code}</strong></td>
     <td><c:out value="${b.guestName}"/><span class="muted">${b.guests} guest${b.guests > 1 ? 's' : ''}</span></td>
     <td><c:out value="${b.accName}"/></td>
-    <td class="nw">${b.checkIn}<span class="muted">to ${b.checkOut}</span></td>
+    <td class="nw">${b.checkIn}<span class="muted">to ${b.lastDay}${b.daily ? ' (day use)' : ''}</span></td>
     <td class="nw">RM <fmt:formatNumber value="${b.total}" minFractionDigits="2"/></td>
     <td><span class="st ${b.status}">${fn:replace(b.status, '_', ' ')}</span></td>
     <td><span class="st ${b.paymentStatus}">${fn:replace(b.paymentStatus, '_', ' ')}</span></td>

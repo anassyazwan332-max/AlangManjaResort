@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class BookingDAO {
-    private static final String SEL = "SELECT b.*, u.name AS guest_name, a.name AS acc_name FROM bookings b JOIN users u ON u.id=b.user_id JOIN accommodations a ON a.id=b.acc_id ";
+    private static final String SEL = "SELECT b.*, u.name AS guest_name, a.name AS acc_name, a.pricing_type AS pricing_type FROM bookings b JOIN users u ON u.id=b.user_id JOIN accommodations a ON a.id=b.acc_id ";
 
     private static Booking map(java.sql.ResultSet rs) throws SQLException {
         Booking b = new Booking();
@@ -16,6 +16,7 @@ public class BookingDAO {
         b.setCheckIn(rs.getDate("check_in")); b.setCheckOut(rs.getDate("check_out")); b.setGuests(rs.getInt("guests"));
         b.setTotal(rs.getDouble("total")); b.setStatus(rs.getString("status")); b.setPaymentStatus(rs.getString("payment_status"));
         b.setReceipt(rs.getString("receipt")); b.setGuestName(rs.getString("guest_name")); b.setAccName(rs.getString("acc_name"));
+        b.setPricingType(rs.getString("pricing_type"));
         return b;
     }
 

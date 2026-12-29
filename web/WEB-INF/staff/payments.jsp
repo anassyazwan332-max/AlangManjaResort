@@ -12,7 +12,7 @@
     <td><strong>${b.code}</strong></td>
     <td><c:out value="${b.guestName}"/></td>
     <td><c:out value="${b.accName}"/></td>
-    <td class="nw">${b.checkIn}<span class="muted">to ${b.checkOut}</span></td>
+    <td class="nw">${b.checkIn}<span class="muted">to ${b.lastDay}${b.daily ? ' (day use)' : ''}</span></td>
     <td class="nw">RM <fmt:formatNumber value="${b.total}" minFractionDigits="2"/></td>
     <td><a class="btn small ghost2" target="_blank" href="${ctx}/receipt?id=${b.id}">View receipt</a></td>
     <td><div class="actions">

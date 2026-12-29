@@ -8,9 +8,9 @@
 <c:choose>
 <c:when test="${empty bookings}"><div class="empty"><p>You have no bookings yet.</p><a class="btn" href="${ctx}/accommodation">Make a reservation</a></div></c:when>
 <c:otherwise><div class="scroll"><table>
-  <tr><th>Booking</th><th>Accommodation</th><th>Check-in</th><th>Check-out</th><th>Total</th><th>Status</th><th>Payment</th><th>Action</th></tr>
+  <tr><th>Booking</th><th>Accommodation</th><th>Check-in / first day</th><th>Check-out / last day</th><th>Total</th><th>Status</th><th>Payment</th><th>Action</th></tr>
   <c:forEach var="b" items="${bookings}"><tr>
-    <td><strong>${b.code}</strong></td><td><c:out value="${b.accName}"/></td><td>${b.checkIn}</td><td>${b.checkOut}</td>
+    <td><strong>${b.code}</strong></td><td><c:out value="${b.accName}"/></td><td>${b.checkIn}</td><td>${b.lastDay}<c:if test="${b.daily}"><span class="muted">Day use</span></c:if></td>
     <td>RM <fmt:formatNumber value="${b.total}" minFractionDigits="2"/></td>
     <td><span class="st ${b.status}">${fn:replace(b.status, '_', ' ')}</span></td>
     <td><span class="st ${b.paymentStatus}">${fn:replace(b.paymentStatus, '_', ' ')}</span></td>

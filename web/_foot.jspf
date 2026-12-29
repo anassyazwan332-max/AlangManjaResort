@@ -25,13 +25,20 @@
 </footer>
 <c:if test="${appLayout}"></div></c:if>
 <script>
+/* Show / Hide button on password fields (login and registration) */
+document.querySelectorAll('input[type=password]').forEach(function(i){
+  var w=document.createElement('span'),b=document.createElement('button');
+  w.className='pw'; b.type='button'; b.className='pw-btn'; b.textContent='Show';
+  b.onclick=function(){var s=i.type==='password'; i.type=s?'text':'password'; b.textContent=s?'Hide':'Show';};
+  i.parentNode.insertBefore(w,i); w.appendChild(i); w.appendChild(b);
+});
 (function(){
   var h=document.getElementById('mainHeader');
   if(h){var f=function(){h.classList.toggle('scrolled',window.scrollY>50)};f();window.addEventListener('scroll',f);}
   var p=location.pathname.replace(/\/$/,'');
   document.querySelectorAll('header#mainHeader nav a, .sidebar a.side').forEach(function(a){
     var ap=a.pathname.replace(/\/$/,'');
-    var sub=a.classList.contains('side')&&!/\/admin$/.test(ap)&&p.indexOf(ap+'/')===0;   /* e.g. /staff/reservations/edit */
+    var sub=a.classList.contains('side')&&!/\/(admin|staff)$/.test(ap)&&p.indexOf(ap+'/')===0;   /* e.g. /staff/reservations/edit */
     if((ap===p||sub)&&!a.classList.contains('nav-cta'))a.setAttribute('aria-current','page');
   });
 })();

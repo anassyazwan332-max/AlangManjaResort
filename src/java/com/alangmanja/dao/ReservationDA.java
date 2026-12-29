@@ -9,7 +9,7 @@ import java.util.UUID;
 
 /** Database access for reservations (table "bookings"). */
 public class ReservationDA {
-    private static final String SEL = "SELECT b.*, u.name AS guest_name, a.name AS acc_name FROM bookings b JOIN users u ON u.id=b.user_id JOIN accommodations a ON a.id=b.acc_id ";
+    private static final String SEL = "SELECT b.*, u.name AS guest_name, a.name AS acc_name, a.pricing_type AS pricing_type FROM bookings b JOIN users u ON u.id=b.user_id JOIN accommodations a ON a.id=b.acc_id ";
 
     private static Reservation map(java.sql.ResultSet rs) throws SQLException {
         Reservation r = new Reservation();
@@ -17,6 +17,7 @@ public class ReservationDA {
         r.setCheckIn(rs.getDate("check_in")); r.setCheckOut(rs.getDate("check_out")); r.setGuests(rs.getInt("guests"));
         r.setTotal(rs.getDouble("total")); r.setStatus(rs.getString("status")); r.setPaymentStatus(rs.getString("payment_status"));
         r.setReceipt(rs.getString("receipt")); r.setGuestName(rs.getString("guest_name")); r.setAccName(rs.getString("acc_name"));
+        r.setPricingType(rs.getString("pricing_type"));
         return r;
     }
 

@@ -84,15 +84,20 @@ public class StaffReservationServlet extends HttpServlet {
             if (acc == null) throw new IllegalArgumentException("Please choose an accommodation.");
             Date in, out;
             try { in = Date.valueOf(Auth.str(req, "checkIn")); out = Date.valueOf(Auth.str(req, "checkOut")); }
-            catch (IllegalArgumentException e) { throw new IllegalArgumentException("Please enter valid check-in and check-out dates."); }
-            if (!out.after(in)) throw new IllegalArgumentException("Check-out must be after check-in.");
+            catch (IllegalArgumentException e) { throw new IllegalArgumentException("Please enter valid dates."); }
+            if (acc.isDaily()) {
+                if (out.before(in)) throw new IllegalArgumentException("The last day cannot be before the first day.");
+                out = Date.valueOf(out.toLocalDate().plusDays(1));   // stored as the day after the last day
+            } else if (!out.after(in)) {
+                throw new IllegalArgumentException("Check-out must be after check-in.");
+            }
             int guests = Auth.intParam(req, "guests");
             if (guests < 1 || guests > acc.getCapacity())
                 throw new IllegalArgumentException("Guests must be between 1 and " + acc.getCapacity() + " for " + acc.getName() + ".");
             if (!bookings.isAvailableExcluding(acc.getId(), in, out, b.getId()))
                 throw new IllegalArgumentException(acc.getName() + " is not available for those dates.");
-            long nights = ChronoUnit.DAYS.between(in.toLocalDate(), out.toLocalDate());
-            double total = nights * acc.getPrice();
+            long units = ChronoUnit.DAYS.between(in.toLocalDate(), out.toLocalDate());
+            double total = units * acc.getPrice();
             bookings.updateDetails(b.getId(), acc.getId(), in, out, guests, total);
             Flash.set(req, "Reservation " + b.getCode() + " updated. New total: RM " + String.format("%.2f", total) + ".");
             res.sendRedirect(req.getContextPath() + "/staff/reservations");

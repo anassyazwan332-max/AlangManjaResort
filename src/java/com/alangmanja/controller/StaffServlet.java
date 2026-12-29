@@ -28,6 +28,8 @@ public class StaffServlet extends HttpServlet {
             req.setAttribute("totalUsers", report.getTotalCustomers());
             req.setAttribute("revenue", report.getRevenue());
             req.setAttribute("bookings", reservations.findAll());
+            req.setAttribute("approved", com.alangmanja.util.Db.count("SELECT COUNT(*) FROM bookings WHERE status='confirmed'"));
+            req.setAttribute("totalAccommodations", com.alangmanja.util.Db.count("SELECT COUNT(*) FROM accommodations WHERE available=TRUE"));
         } catch (SQLException e) {
             throw new ServletException(e);
         }

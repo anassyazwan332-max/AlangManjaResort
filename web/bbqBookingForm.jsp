@@ -8,7 +8,7 @@
 <c:when test="${empty eligible}"><p class="note bad">You need a confirmed booking to add BBQ. <a href="${ctx}/accommodation">Book now</a></p></c:when>
 <c:otherwise>
 <form method="post" action="${ctx}/bbq" style="background:#fff;padding:40px;border-radius:24px;box-shadow:var(--shadow-lg);border:1px solid var(--border)">
-   <label>Your booking <select name="bookingId" id="bookingId"><c:forEach var="b" items="${eligible}"><option value="${b.id}" data-in="${b.checkIn}" data-out="${b.checkOut}">${b.code} - <c:out value="${b.accName}"/> (${b.checkIn})</option></c:forEach></select></label>
+   <label>Your booking <select name="bookingId" id="bookingId"><c:forEach var="b" items="${eligible}"><option value="${b.id}" data-in="${b.checkIn}" data-out="${b.lastDay}">${b.code} - <c:out value="${b.accName}"/> (${b.checkIn})</option></c:forEach></select></label>
   <label>BBQ package <select name="pkg"><option>Standard</option><option>Premium</option><option>Deluxe</option></select></label>
   <p class="hint">Standard RM30 (4 pax), Premium RM50 (8 pax), Deluxe RM80 (12 pax). Includes grill, charcoal, utensils and a seasoned meat and vegetable set.</p>
     <jsp:useBean id="now" class="java.util.Date"/>

@@ -1,6 +1,6 @@
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%><%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%><%@taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"%>
 <c:set var="title" value="Lost and found"/>
-<c:set var="heading" value="Lost &amp;"/><c:set var="accent" value="found"/>
+<c:set var="heading" value="Lost &"/><c:set var="accent" value="found"/>
 <c:set var="subtitle" value="Report a lost item and track its status"/>
 <%@include file="_head.jspf"%>
 <div style="max-width:640px;margin:0 auto">
@@ -8,7 +8,7 @@
   <h2 style="font-size:24px;color:var(--green-dark);margin-bottom:20px;text-align:center">Report a lost item</h2>
   <label>Item name <input type="text" name="item" maxlength="100" required></label>
   <label>Description (colour, brand, etc.) <input type="text" name="description" maxlength="255" required></label>
-  <label>Date lost <input type="date" name="date" required></label>
+  <label>Date lost <input type="date" name="date" max="${today}" required></label>
   <label>Where was it lost? <input type="text" name="location" maxlength="100" required></label>
   <button class="btn" type="submit">Submit report</button>
 </form>

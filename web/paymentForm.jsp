@@ -8,8 +8,8 @@
 <ul class="rows">
   <li><span>Booking</span><strong>${b.code}</strong></li>
   <li><span>Accommodation</span><strong><c:out value="${b.accName}"/></strong></li>
-  <li><span>Check-in</span><strong>${b.checkIn}</strong></li>
-  <li><span>Check-out</span><strong>${b.checkOut}</strong></li>
+  <li><span>${b.daily ? 'First day' : 'Check-in'}</span><strong>${b.checkIn}</strong></li>
+  <li><span>${b.daily ? 'Last day' : 'Check-out'}</span><strong>${b.lastDay}</strong></li>
   <li><span>Total to pay</span><strong>RM <fmt:formatNumber value="${b.total}" minFractionDigits="2"/></strong></li>
 </ul>
 <c:choose>

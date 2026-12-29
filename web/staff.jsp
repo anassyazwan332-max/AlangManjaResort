@@ -6,15 +6,17 @@
 <div class="stats-row">
   <div class="stat-card"><h3>${totalBookings}</h3><p>Total bookings</p></div>
   <div class="stat-card"><h3 style="color:var(--warn)">${waiting}</h3><p>Pending / under review</p></div>
+  <div class="stat-card"><h3>${approved}</h3><p>Approved bookings</p></div>
+  <div class="stat-card"><h3>${totalAccommodations}</h3><p>Available accommodations</p></div>
   <div class="stat-card"><h3>${totalUsers}</h3><p>Registered users</p></div>
   <div class="stat-card"><h3 style="color:var(--green-mid)">RM <fmt:formatNumber value="${revenue}" minFractionDigits="2"/></h3><p>Total revenue</p></div>
 </div>
-<h2>Manage bookings</h2>
+<h2>Recent booking activity</h2>
 <c:if test="${empty bookings}"><div class="empty"><p>No bookings yet.</p></div></c:if>
 <c:if test="${not empty bookings}"><div class="scroll"><table>
-  <tr><th>Code</th><th>Guest</th><th>Accommodation</th><th>Check-in</th><th>Check-out</th><th>Total</th><th>Status</th><th>Payment</th><th>Action</th></tr>
+  <tr><th>Code</th><th>Guest</th><th>Accommodation</th><th>Check-in / first day</th><th>Check-out / last day</th><th>Total</th><th>Status</th><th>Payment</th><th>Action</th></tr>
   <c:forEach var="b" items="${bookings}"><tr>
-    <td><strong>${b.code}</strong></td><td><c:out value="${b.guestName}"/></td><td><c:out value="${b.accName}"/></td><td>${b.checkIn}</td><td>${b.checkOut}</td>
+    <td><strong>${b.code}</strong></td><td><c:out value="${b.guestName}"/></td><td><c:out value="${b.accName}"/></td><td>${b.checkIn}</td><td>${b.lastDay}<c:if test="${b.daily}"><span class="muted">Day use</span></c:if></td>
     <td>RM <fmt:formatNumber value="${b.total}" minFractionDigits="2"/></td>
     <td><span class="st ${b.status}">${fn:replace(b.status, '_', ' ')}</span></td>
     <td><span class="st ${b.paymentStatus}">${fn:replace(b.paymentStatus, '_', ' ')}</span></td>

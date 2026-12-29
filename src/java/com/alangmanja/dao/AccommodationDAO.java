@@ -29,11 +29,13 @@ public class AccommodationDAO {
         schemaReady = true;
     }
 
-    private static Accommodation map(ResultSet rs) throws SQLException {
+    static Accommodation map(ResultSet rs) throws SQLException {
         Accommodation a = new Accommodation();
         a.setId(rs.getInt("id")); a.setType(rs.getString("type")); a.setName(rs.getString("name"));
         a.setDescription(rs.getString("description")); a.setPrice(rs.getDouble("price")); a.setCapacity(rs.getInt("capacity"));
         a.setAvailable(rs.getBoolean("available"));
+        a.setMinCapacity(rs.getInt("min_capacity")); a.setFacilities(rs.getString("facilities"));
+        a.setPricingType(rs.getString("pricing_type")); a.setImage(rs.getString("image"));
         return a;
     }
 
@@ -54,14 +56,18 @@ public class AccommodationDAO {
         return Db.one("SELECT * FROM accommodations WHERE id=?", AccommodationDAO::map, id);
     }
 
-    public void create(String type, String name, String desc, double price, int capacity, boolean available) throws SQLException {
+    public void create(Accommodation a) throws SQLException {
         ensureSchema();
-        Db.update("INSERT INTO accommodations(type,name,description,price,capacity,available) VALUES(?,?,?,?,?,?)", type, name, desc, price, capacity, available);
+        Db.update("INSERT INTO accommodations(type,name,description,price,capacity,available,min_capacity,facilities,pricing_type,image) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                a.getType(), a.getName(), a.getDescription(), a.getPrice(), a.getCapacity(), a.isAvailable(),
+                a.getMinCapacity(), a.getFacilities(), a.getPricingType(), a.getImage());
     }
 
-    public void update(int id, String type, String name, String desc, double price, int capacity, boolean available) throws SQLException {
+    public void update(Accommodation a) throws SQLException {
         ensureSchema();
-        Db.update("UPDATE accommodations SET type=?, name=?, description=?, price=?, capacity=?, available=? WHERE id=?", type, name, desc, price, capacity, available, id);
+        Db.update("UPDATE accommodations SET type=?, name=?, description=?, price=?, capacity=?, available=?, min_capacity=?, facilities=?, pricing_type=?, image=? WHERE id=?",
+                a.getType(), a.getName(), a.getDescription(), a.getPrice(), a.getCapacity(), a.isAvailable(),
+                a.getMinCapacity(), a.getFacilities(), a.getPricingType(), a.getImage(), a.getId());
     }
 
     public void setAvailable(int id, boolean available) throws SQLException {

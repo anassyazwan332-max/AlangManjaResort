@@ -1,6 +1,6 @@
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%><%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%><%@taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"%>
 <c:set var="title" value="Manage lost and found reports"/>
-<c:set var="heading" value="Lost &amp;"/><c:set var="accent" value="found reports"/>
+<c:set var="heading" value="Lost &"/><c:set var="accent" value="found reports"/>
 <c:set var="subtitle" value="Review what guests reported and update the status"/>
 <%@include file="/_head.jspf"%>
 <c:choose>

@@ -8,6 +8,7 @@ import java.sql.Date;
 import java.sql.SQLException;
 import java.sql.Time;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
@@ -15,6 +16,7 @@ import javax.servlet.http.*;
 /** Customer extras: BBQ booking, lost and found, reviews, profile. */
 @WebServlet(urlPatterns = {"/bbq", "/lostfound", "/review", "/profile"})
 public class ServicesServlet extends HttpServlet {
+    private static final ZoneId MALAYSIA = ZoneId.of("Asia/Kuala_Lumpur");
     private final ReservationDA reservations = new ReservationDA();
     private final BBQBookingDA bbqs = new BBQBookingDA();
     private final LostFoundReportDA lostFoundReports = new LostFoundReportDA();
@@ -60,6 +62,7 @@ public class ServicesServlet extends HttpServlet {
                 req.setAttribute("bbqList", bbqs.findByCustomer(u.getId()));
                 break;
             case "lostfound":
+                req.setAttribute("today", LocalDate.now(MALAYSIA).toString());   // latest date the picker allows
                 req.setAttribute("reports", lostFoundReports.findByCustomer(u.getId()));
                 break;
             case "profile":
@@ -94,8 +97,8 @@ public class ServicesServlet extends HttpServlet {
         try {
             Date d = Date.valueOf(Auth.str(req, "date"));
             String t = Auth.str(req, "time");
-            if (d.toLocalDate().isBefore(LocalDate.now())) return "BBQ date cannot be in the past.";
-            if (d.before(stay.getCheckIn()) || d.after(stay.getCheckOut())) return "BBQ date must be during your stay.";
+            if (d.toLocalDate().isBefore(LocalDate.now(MALAYSIA))) return "BBQ date cannot be in the past.";
+            if (d.before(stay.getCheckIn()) || d.after(stay.getLastDay())) return "BBQ date must be during your stay.";
             bbqs.create(bookingId, pkg, d, Time.valueOf(t.length() == 5 ? t + ":00" : t), pax, price);
             return null;
         } catch (IllegalArgumentException e) {
@@ -108,7 +111,7 @@ public class ServicesServlet extends HttpServlet {
         if (item.isEmpty() || desc.isEmpty() || where.isEmpty()) return "Please fill in all fields.";
         try {
             Date d = Date.valueOf(Auth.str(req, "date"));
-            if (d.toLocalDate().isAfter(LocalDate.now())) return "Date lost cannot be in the future.";
+            if (d.toLocalDate().isAfter(LocalDate.now(MALAYSIA))) return "Date lost cannot be in the future.";
             lostFoundReports.create(u.getId(), item, desc, d, where);
             return null;
         } catch (IllegalArgumentException e) {
