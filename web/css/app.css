@@ -235,7 +235,7 @@ header nav a.nav-cta:hover {
   background:
     radial-gradient(ellipse at 18% 85%, rgba(245,197,24,.12), transparent 52%),
     radial-gradient(ellipse at 85% 15%, rgba(46,139,87,.22), transparent 55%),
-    linear-gradient(120deg, #0D2B1A 0%, #1B5E35 72%, #2E8B57 100%);
+    linear-gradient(120deg, #0B1F3A 0%, #1B4A7A 72%, #2E6FAF 100%);
   border: 0;
   padding: 58px 28px 54px;
 }
