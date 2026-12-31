@@ -511,8 +511,8 @@ th {
 }
 /* DEMO START */
 .btn, .pw-btn, .menu-btn {
-  background: #1E6FD9;
-  border-color: #1E6FD9;
+  background: #D32F2F;
+  border-color: #D32F2F;
   color: #FFFFFF !important;
 }
 .btn:hover {
